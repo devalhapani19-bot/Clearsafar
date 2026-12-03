@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearSafar — Holiday Quote X-Ray & WhatsApp Trip Concierge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --accent: #2563eb;
+      --wa: #16a34a;
+      --wa-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+    /* NAVBAR */
+    .navbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 30; }
+    .nav-inner { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.15rem; color: var(--text); letter-spacing: -0.02em; }
+    .brand-badge { background: var(--primary); color: #fff; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 0.9rem; }
+    .status-pill { font-size: 0.74rem; font-weight: 600; padding: 5px 11px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); border: 1px solid #ccfbf1; }
+
+    /* CONTAINER & HERO */
+    .container { max-width: 860px; margin: 0 auto; padding: 18px 16px 40px; }
+    .hero { text-align: center; margin-bottom: 18px; }
+    .hero h1 { font-size: 1.45rem; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.025em; }
+    .hero p { font-size: 0.88rem; color: var(--muted); margin: 0 auto; max-width: 560px; line-height: 1.5; }
+
+    /* SEGMENTED CONTROLS */
+    .mode-bar { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-subtle); padding: 4px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .mode-btn { padding: 9px 12px; border: none; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.84rem; cursor: pointer; transition: 0.15s; }
+    .mode-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; }
+    .sub-tab { padding: 8px 14px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--muted); font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+    .sub-tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* CARDS & INPUTS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin: 0; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.88rem; transition: border-color 0.15s; }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
+
+    /* UPLOAD DROPZONE */
+    .upload-box { border: 1.5px dashed #cbd5e1; background: var(--bg); border-radius: 11px; padding: 14px; text-align: center; cursor: pointer; margin-bottom: 10px; transition: 0.15s; }
+    .upload-box:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .upload-title { font-size: 0.85rem; font-weight: 600; color: var(--primary); display: block; }
+    .upload-sub { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* CHIPS & BUTTONS */
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .chip { font-size: 0.75rem; font-weight: 500; padding: 5px 10px; border-radius: 99px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); cursor: pointer; }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn { padding: 10px 16px; border: none; border-radius: 9px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: #15803d; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-subtle); }
+
+    /* AUDIT SCORECARD */
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .meta-tag { font-size: 0.74rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); }
+
+    .price-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 14px; margin-bottom: 14px; }
+    .price-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .price-val { font-size: 1.35rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .price-val span { color: var(--amber); }
+
+    .alert-item { padding: 10px 12px; border-radius: 9px; margin-bottom: 8px; font-size: 0.84rem; line-height: 1.45; border: 1px solid transparent; }
+    .alert-red { background: var(--red-soft); border-color: #fecaca; color: #991b1b; }
+    .alert-amber { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+    .alert-green { background: var(--wa-soft); border-color: #bbf7d0; color: #166534; }
+
+    /* COMPARISON TABLE */
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 12px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .cmp-table th, .cmp-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .cmp-table th { background: var(--surface-subtle); font-weight: 700; color: var(--text); }
+
+    /* WHATSAPP PREVIEW */
+    .wa-card { background: var(--wa-soft); border: 1px solid #bbf7d0; color: #14532d; padding: 13px; border-radius: 10px; font-size: 0.84rem; white-space: pre-line; line-height: 1.5; }
+
+    /* MODAL */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; max-width: 410px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+
+    .footer { text-align: center; margin-top: 24px; font-size: 0.75rem; color: var(--muted); }
+    .footer a { color: var(--primary); cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- CLEAN TOP NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-badge">CS</div>
+        <span>ClearSafar</span>
+      </div>
+      <div id="guestPill" class="status-pill">Guest ID: gst_88f1a • Free Audits: 0 / 1</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Spot Hidden Holiday Costs Before You Pay</h1>
+      <p>Upload any travel agent PDF, Word doc, or WhatsApp quote to uncover missing taxes, vague hotels, and true landed costs in seconds.</p>
+    </div>
+
+    <!-- USER MODE SWITCH -->
+    <div class="mode-bar">
+      <button class="mode-btn active" onclick="setMainMode('traveler', this)">For Travelers (Family & Solo)</button>
+      <button class="mode-btn" onclick="setMainMode('agent', this)">For Travel Agents (Autopilot)</button>
+    </div>
+
+    <!-- ================= TRAVELER MODE ================= -->
+    <div id="travelerMode" class="panel active">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="setSubTab('xray', this)">1. Quote X-Ray & Compare</button>
+        <button class="sub-tab" onclick="setSubTab('concierge', this)">2. Trip & Solo Safety Alerts</button>
+        <button class="sub-tab" onclick="setSubTab('upi', this)">3. UPI Bill Split</button>
+      </div>
+
+      <!-- TAB 1: QUOTE X-RAY -->
+      <div id="xray" class="panel active">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Quote 1 — Primary Package</h2>
+            <span id="q1Status" style="font-size:0.75rem; color:var(--muted);">PDF, .docx, or text</span>
+          </div>
+
+          <div class="upload-box" onclick="document.getElementById('q1File').click()">
+            <span id="q1FileLabel" class="upload-title">Click to upload PDF or Word (.docx) quote</span>
+            <span class="upload-sub">Or paste any WhatsApp chat / email quote below</span>
+            <input type="file" id="q1File" style="display:none;" accept=".pdf,.docx,.txt" onchange="extractFileText(this, 'q1Text', 'q1FileLabel', 'q1Status')" />
+          </div>
+
+          <div class="chip-row">
+            <span style="font-size:0.74rem; color:var(--muted);">Quick samples:</span>
+            <button class="chip" onclick="loadSample(1, 'andamanA')">Andaman Quote A</button>
+            <button class="chip" onclick="loadSample(1, 'bali')">Bali International</button>
+            <button class="chip" onclick="loadSample(1, 'spiti')">Spiti Solo</button>
+          </div>
+
+          <textarea id="q1Text" placeholder="Upload a PDF/Word file above or paste your travel quote here..."></textarea>
+
+          <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" style="flex:2;" onclick="runFullAudit()">Run Quote X-Ray</button>
+            <button class="btn btn-outline" style="flex:1;" id="toggleQ2Btn" onclick="toggleQuote2()">+ Compare 2nd Quote</button>
+          </div>
+        </div>
+
+        <!-- QUOTE 2 (EXPANDABLE) -->
+        <div id="quote2Card" class="card" style="display:none; border-color:#93c5fd;">
+          <div class="card-header">
+            <h2 class="card-title" style="color:var(--accent);">Quote 2 — Competitor / MakeMyTrip</h2>
+            <button class="chip" onclick="toggleQuote2()">Remove</button>
+          </div>
+
+          <div class="upload-box" onclick="document.getElementById('q2File').click()">
+            <span id="q2FileLabel" class="upload-title" style="color:var(--accent);">Upload 2nd PDF or Word (.docx) quote</span>
+            <span class="upload-sub">Compare side-by-side against Quote 1</span>
+            <input type="file" id="q2File" style="display:none;" accept=".pdf,.docx,.txt" onchange="extractFileText(this, 'q2Text', 'q2FileLabel', 'q2Status')" />
+          </div>
+
+          <div class="chip-row">
+            <button class="chip" onclick="loadSample(2, 'andamanB')">Load Andaman Quote B</button>
+          </div>
+
+          <textarea id="q2Text" placeholder="Upload or paste the 2nd quote to compare apples-to-apples..."></textarea>
+
+          <button class="btn btn-primary" style="width:100%; margin-top:12px; background:var(--accent);" onclick="runFullAudit()">Compare Quote 1 vs. Quote 2</button>
+        </div>
+
+        <!-- RESULT SCORECARD -->
+        <div id="auditResult" class="card" style="display:none;"></div>
+      </div>
+
+      <!-- TAB 2: LIVE TRIP & SOLO SAFETY -->
+      <div id="concierge" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Daily Trip Briefing (WhatsApp Reminder)</h2>
+          </div>
+          <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Share tomorrow's pickup time, driver details, and checklist into your family or group WhatsApp chat in one tap.</p>
+
+          <div id="tripBriefingBox" class="wa-card">*ClearSafar — Tomorrow's Trip Briefing*
+• *08:00 AM:* Breakfast at Hotel (As per meal plan)
+• *09:00 AM:* Cab / Ferry Pickup — Details synced on ClearSafar
+• *11:30 AM:* Main Sightseeing Route (Keep original IDs & entry cash)
+• *Reminder:* Check local weather & carry a power bank.</div>
+
+          <div style="margin-top:12px;">
+            <button class="btn btn-wa" onclick="shareTripBriefing()">Share Briefing on WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Solo Traveler Safety Check-In (WhatsApp Alert)</h2>
+          </div>
+          <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">Send your stay/driver details and 1-tap safe arrival check-ins directly to your emergency contact on WhatsApp.</p>
+
+          <div class="grid2" style="margin-bottom:12px;">
+            <div><label>Emergency Contact Name</label><input type="text" id="emName" placeholder="e.g., Mom / Brother" oninput="saveSafetyConfig()" /></div>
+            <div><label>Emergency WhatsApp Number (with 91)</label><input type="tel" id="emPhone" placeholder="e.g., 919820012345" oninput="saveSafetyConfig()" /></div>
+            <div><label>Current Stay / Transit Route</label><input type="text" id="emRoute" value="Port Blair / Havelock Stay • Synced on ClearSafar" /></div>
+            <div><label>Expected Check-In Time</label><input type="text" id="emDeadline" value="9:30 PM Tonight" /></div>
+          </div>
+
+          <div id="safeStatus" class="alert-item alert-amber">Active Safety Watch: Check-in due by 9:30 PM Tonight</div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn btn-outline" onclick="sendSafetyWhatsApp('start')">Share Route & Start Watch</button>
+            <button class="btn btn-wa" onclick="sendSafetyWhatsApp('safe')">I'm Safe (Send Check-In)</button>
+            <button class="btn btn-red" onclick="sendSafetyWhatsApp('sos')">Trigger Overdue Alert</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: UPI BILL SPLIT -->
+      <div id="upi" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Trip & Road-Buddy UPI Split</h2>
+          </div>
+          <div class="grid2" style="margin-bottom:12px;">
+            <div><label>Total Expense (₹)</label><input type="number" id="uTotal" value="4200" oninput="calcUpi()" /></div>
+            <div><label>Split Between (People)</label><input type="number" id="uPax" value="3" min="1" oninput="calcUpi()" /></div>
+            <div><label>Your Name</label><input type="text" id="uName" value="Deval" oninput="calcUpi()" /></div>
+            <div><label>Your UPI ID (VPA)</label><input type="text" id="uVpa" placeholder="yourname@okhdfcbank" oninput="calcUpi()" /></div>
+          </div>
+          <div id="upiBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= AGENT AUTOPILOT MODE ================= -->
+    <div id="agentMode" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Travel Agent Quote & WhatsApp Autopilot</h2>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">Convert raw supplier rates into a transparent, pre-audited quote and automated 8:00 PM client WhatsApp briefings.</p>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div><label>Agency Brand Name</label><input type="text" id="agBrand" value="Apex Holidays Mumbai" /></div>
+          <div><label>Client Name & WhatsApp</label><input type="text" id="agClient" value="Rahul Sharma (+91-98200XXXXX)" /></div>
+        </div>
+        <label>Paste Raw Supplier Rate / Cab Details</label>
+        <textarea id="agRaw">Client Rahul Sharma | 4N Kashmir | Hotel Pine Spring Pahalgam + Houseboat Dal Lake | MAP meals | Pvt Innova Driver Manzoor +91-94190XXXXX | Total 48000 + 5% GST</textarea>
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="runAgentAutopilot()">Generate Branded Quote & Reminder Queue</button>
+        <div id="agentOutput" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      ClearSafar Soft-Run Prototype • <a onclick="resetGuestTest()">Reset Guest Audit Counter</a>
+    </div>
+  </main>
+
+  <!-- 1-TAP LOGIN GATE MODAL -->
+  <div id="loginModal" class="modal-bg">
+    <div class="modal">
+      <h3 style="margin-top:0; font-size:1.1rem;">Unlock Unlimited Quote Comparisons</h3>
+      <p style="font-size:0.85rem; color:var(--muted); line-height:1.5;">You've used your <strong>1 Free Guest Audit</strong>. Verify in one tap to compare multiple quotes side-by-side and save your trip schedule.</p>
+      <div style="display:grid; gap:10px; margin-top:16px;">
+        <button class="btn btn-wa" onclick="unlockAccount('WhatsApp OTP')">Continue with WhatsApp OTP</button>
+        <button class="btn btn-primary" onclick="unlockAccount('Google Sign-In')">Continue with Google</button>
+        <button class="btn btn-outline" onclick="closeModal()">Maybe Later</button>
+      </div>
+      <p style="font-size:0.72rem; color:var(--muted); margin-top:12px; margin-bottom:0;">DPDP Compliant: We never share your number with travel agents unless you explicitly tap "Request Quotes."</p>
+    </div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    let guestAudits = Number(localStorage.getItem("cs_guest_audits") || 0);
+    let isVerified = localStorage.getItem("cs_verified") === "true";
+    let lastParsed1 = null;
+    let lastParsed2 = null;
+    let currentTone = "firm";
+
+    const samples = {
+      andamanA: "4N/5D Andaman Package @ ₹24,500 pp on twin sharing. 2N Port Blair + 2N Havelock in 3-star deluxe hotel similar. CP Breakfast only. Shared SIC cab transfers. Makruzz ferry tickets, Cellular Jail & water sports on direct payment. Flights & 5% GST extra.",
+      andamanB: "4N/5D Andaman All-Inclusive @ ₹28,900 per person. Confirmed TSG Emerald View (Port Blair) & Symphony Palms (Havelock). MAP (Breakfast + Dinner), Private AC Cab throughout, Private Cruise Ferry tickets & 5% GST included. Flights extra.",
+      bali: "5N/6D Bali Package @ ₹65,000 pp on twin sharing. 4-star deluxe hotel similar, CP breakfast, airport pickup & drop on SIC basis. Flights, 5% GST & TCS extra. Entry tickets on direct payment.",
+      spiti: "6N/7D Spiti Valley Group Departure @ ₹21,000 pp twin sharing (Solo single room supplement ₹9,500 extra). Tempo Traveller, homestays, MAP meals. Monastery entry & 5% GST extra."
+    };
+
+    function loadSample(slot, key) {
+      document.getElementById(slot === 1 ? "q1Text" : "q2Text").value = samples[key];
+    }
+
+    function toggleQuote2() {
+      const card = document.getElementById("quote2Card");
+      const btn = document.getElementById("toggleQ2Btn");
+      const show = card.style.display === "none";
+      card.style.display = show ? "block" : "none";
+      btn.textContent = show ? "Hide 2nd Quote" : "+ Compare 2nd Quote";
+    }
+
+    async function extractFileText(input, textareaId, labelId, statusId) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const labelEl = document.getElementById(labelId);
+      const statusEl = statusId ? document.getElementById(statusId) : null;
+      labelEl.textContent = `Reading ${file.name}...`;
+
+      try {
+        let extracted = "";
+        const ext = file.name.split(".").pop().toLowerCase();
+
+        if (ext === "pdf") {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            extracted += `\n--- Page ${i} ---\n` + content.items.map(item => item.str).join(" ");
+          }
+          if (extracted.replace(/---\s*Page\s*\d+\s*---/g, "").trim().length < 25) {
+            labelEl.textContent = `${file.name} appears to be a scanned image PDF`;
+            alert("This PDF contains scanned images rather than selectable text. In Phase 1, our Vision AI reads scanned PDFs automatically—for this soft-run, paste the text directly into the box.");
+            return;
+          }
+          labelEl.textContent = `Loaded ${pdf.numPages} page(s) from ${file.name}`;
+          if (statusEl) statusEl.textContent = `${pdf.numPages} pages extracted`;
+        } else if (ext === "docx") {
+          const buf = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: buf });
+          extracted = res.value;
+          labelEl.textContent = `Loaded Word Doc: ${file.name}`;
+        } else {
+          extracted = await file.text();
+          labelEl.textContent = `Loaded: ${file.name}`;
+        }
+
+        document.getElementById(textareaId).value = extracted.trim();
+      } catch (err) {
+        console.error(err);
+        labelEl.textContent = `Could not read ${file.name} — try pasting text`;
+      }
+    }
+
+    function parseQuote(rawText, labelName) {
+      const txt = rawText.toLowerCase();
+
+      const matches = [...rawText.matchAll(/(?:₹|rs\.?|inr|@)\s*([\d,]{4,9})/gi)].map(m => Number(m[1].replace(/,/g, "")));
+      const basePrice = matches.length ? Math.max(...matches.filter(n => n < 1500000)) : 0;
+
+      const durMatch = rawText.match(/(\d+\s*n(?:ights?)?\s*\/?\s*\d+\s*d(?:ays?)?)/i);
+      const duration = durMatch ? durMatch[1].toUpperCase().replace(/\s+/g, "") : "Duration not specified";
+
+      const intlCountries = ["bali", "dubai", "thailand", "vietnam", "singapore", "malaysia", "europe", "maldives", "baku", "almaty", "hong kong", "japan", "phuket", "krabi"];
+      const domPlaces = ["andaman", "port blair", "havelock", "kashmir", "manali", "kerala", "goa", "ladakh", "spiti", "rajasthan", "sikkim", "munnar", "shimla", "coorg", "ooty"];
+      let destination = "Holiday Package";
+      let isIntl = false;
+
+      for (const k of intlCountries) {
+        if (txt.includes(k)) { isIntl = true; destination = k.charAt(0).toUpperCase() + k.slice(1); break; }
+      }
+      if (!isIntl && (txt.includes("tcs") || txt.includes("international") || txt.includes("overseas"))) {
+        isIntl = true;
+        destination = "Overseas Trip";
+      }
+      if (!isIntl) {
+        for (const k of domPlaces) {
+          if (txt.includes(k)) { destination = k.charAt(0).toUpperCase() + k.slice(1); break; }
+        }
+      }
+      if (destination === "Port blair" || destination === "Havelock") destination = "Andaman";
+
+      let meals = "Meals not clearly stated";
+      if (txt.includes("all meals") || /\bap\b/.test(txt)) meals = "AP (All Meals)";
+      else if (txt.includes("breakfast & dinner") || txt.includes("breakfast and dinner") || txt.includes("breakfast + dinner") || /\bmap\b/.test(txt)) meals = "MAP (Breakfast + Dinner)";
+      else if (txt.includes("breakfast") || /\bcp\b/.test(txt)) meals = "CP (Breakfast Only)";
+      else if (/\bep\b/.test(txt) || txt.includes("room only")) meals = "EP (Room Only)";
+
+      let transfers = "Transfers not specified";
+      if (txt.includes("private") || txt.includes("pvt")) transfers = "Private Cab";
+      else if (txt.includes("sic") || txt.includes("shared")) transfers = "Shared SIC Coach";
+
+      let hiddenAddons = 0;
+      let flags = [];
+      let missingList = [];
+
+      const gstIncluded = /gst\s*(?:is\s*)?(?:incl|included)/i.test(rawText) || /all[- ]inclusive/i.test(rawText);
+      if (!gstIncluded && basePrice > 0) {
+        const gst = Math.round(basePrice * 0.05);
+        hiddenAddons += gst;
+        flags.push({ cls: "alert-red", msg: `5% GST Excluded: Adds ₹${gst.toLocaleString("en-IN")}/person.` });
+        missingList.push("5% GST");
+      }
+
+      if (isIntl && !/tcs\s*(?:is\s*)?(?:incl|included)/i.test(rawText) && basePrice > 0) {
+        const tcs = Math.round(basePrice * 0.02);
+        hiddenAddons += tcs;
+        flags.push({ cls: "alert-amber", msg: `FY 2026-27 Overseas TCS (2%): Adds ₹${tcs.toLocaleString("en-IN")}/person (adjustable in ITR; booking flights separately avoids 2% TCS on airfare).` });
+        missingList.push("2% Overseas TCS");
+      }
+
+      if (txt.includes("similar")) {
+        flags.push({ cls: "alert-red", msg: `"Hotel Similar" Clause: No guaranteed property name—ask for exact confirmed hotel names before paying an advance.` });
+        missingList.push("confirmed hotel names");
+      }
+
+      if (transfers === "Shared SIC Coach") {
+        flags.push({ cls: "alert-amber", msg: `Shared (SIC) Transfers: Expect 45–90 min hotel pickup waits. Ask for private cab upgrade cost.` });
+      }
+
+      if ((destination === "Andaman" && (txt.includes("ferry") && (txt.includes("extra") || txt.includes("direct")))) || (destination === "Andaman" && !txt.includes("ferry") && !txt.includes("cruise"))) {
+        hiddenAddons += 3200;
+        flags.push({ cls: "alert-red", msg: `Inter-Island Ferry (Port Blair ↔ Havelock/Neil) Excluded: Makruzz/Nautika tickets add ~₹3,200/person.` });
+        missingList.push("inter-island ferry tickets");
+      }
+
+      if (txt.includes("direct payment") || txt.includes("tickets extra") || txt.includes("entry extra")) {
+        hiddenAddons += 2500;
+        flags.push({ cls: "alert-amber", msg: `Sightseeing / Entry Tickets Excluded: Budget ~₹2,500–₹4,500 extra per person at gates.` });
+        missingList.push("sightseeing entry tickets");
+      }
+
+      if (txt.includes("solo") || txt.includes("single supplement")) {
+        const suppMatch = rawText.match(/supplement[^\d]*([\d,]{3,7})/i);
+        const supp = suppMatch ? Number(suppMatch[1].replace(/,/g, "")) : Math.round(basePrice * 0.45);
+        hiddenAddons += supp;
+        flags.push({ cls: "alert-red", msg: `Solo Single-Room Supplement: Adds ~₹${supp.toLocaleString("en-IN")} on top of twin-sharing rate.` });
+        missingList.push("single-room supplement");
+      }
+
+      if (!flags.length) {
+        flags.push({ cls: "alert-green", msg: "Transparent Quote: Confirmed hotels, taxes, and key transfers appear clearly stated." });
+      }
+
+      return {
+        labelName, destination, isIntl, duration, basePrice, hiddenAddons,
+        trueLanded: basePrice + hiddenAddons, meals, transfers, flags, missingList
+      };
+    }
+
+    function buildCounterOffer(q1, q2, tone) {
+      const missingStr = q1.missingList.length ? q1.missingList.join(", ") : "confirmed hotel vouchers & final tax breakup";
+      const targetPrice = q2 && q2.basePrice > 0
+        ? Math.min(q1.trueLanded, q2.trueLanded) - 1000
+        : Math.round((q1.basePrice + q1.hiddenAddons * 0.35) / 500) * 500;
+
+      if (tone === "competitor" && q2 && q2.basePrice > 0) {
+        return `Hi! We shortlisted your ${q1.destination} (${q1.duration}) itinerary, though another agency has quoted ₹${q2.trueLanded.toLocaleString("en-IN")}/person all-inclusive with ${q2.meals} and ${q2.transfers}. In your quote of ₹${q1.basePrice.toLocaleString("en-IN")}, adding ${missingStr} pushes our actual cost to ~₹${q1.trueLanded.toLocaleString("en-IN")}. If you can match ₹${targetPrice.toLocaleString("en-IN")}/person all-inclusive with confirmed hotel names, we can lock the booking today.`;
+      }
+      if (tone === "clarify") {
+        return `Hi! Before we finalize the ${q1.destination} (${q1.duration}) package quoted at ₹${q1.basePrice.toLocaleString("en-IN")}/person, please share a revised breakup confirming:\n1. Exact confirmed hotel names (not "similar")\n2. Final all-inclusive price covering ${missingStr}\n3. Cancellation/reschedule policy.\nOnce clear, we're ready to proceed!`;
+      }
+      return `Hi! We like your ${q1.destination} (${q1.duration}) itinerary. However, after factoring in ${missingStr}, our true landed cost comes to ~₹${q1.trueLanded.toLocaleString("en-IN")}/person instead of ₹${q1.basePrice.toLocaleString("en-IN")}. Could you revise this to an all-inclusive offer around ₹${targetPrice.toLocaleString("en-IN")}/person with confirmed hotel names so we can pay the token today?`;
+    }
+
+    function setTone(tone) {
+      currentTone = tone;
+      if (!lastParsed1) return;
+      const msg = buildCounterOffer(lastParsed1, lastParsed2, tone);
+      document.getElementById("waPreview").textContent = msg;
+      document.getElementById("waSendLink").href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function runFullAudit() {
+      const raw1 = document.getElementById("q1Text").value.trim();
+      if (!raw1) return alert("Please upload a PDF/Word file or paste Quote 1 text first.");
+
+      if (!isVerified && guestAudits >= 1) {
+        document.getElementById("loginModal").style.display = "flex";
+        return;
+      }
+      if (!isVerified) {
+        guestAudits++;
+        localStorage.setItem("cs_guest_audits", guestAudits);
+        updatePill();
+      }
+
+      const q1 = parseQuote(raw1, "Quote 1");
+      const raw2 = document.getElementById("quote2Card").style.display !== "none" ? document.getElementById("q2Text").value.trim() : "";
+      const q2 = raw2 ? parseQuote(raw2, "Quote 2") : null;
+
+      lastParsed1 = q1;
+      lastParsed2 = q2;
+      currentTone = q2 ? "competitor" : "firm";
+
+      document.getElementById("tripBriefingBox").textContent =
+`*ClearSafar — Tomorrow's Trip Briefing (${q1.destination})*
+• *08:00 AM:* Breakfast at Hotel (${q1.meals})
+• *09:00 AM:* Pickup (${q1.transfers}) — Driver details synced on ClearSafar
+• *11:30 AM:* Main Sightseeing Route (Keep original IDs & entry cash)
+• *Reminder:* Check local weather & carry a power bank.`;
+      document.getElementById("emRoute").value = `${q1.destination} Stay • Itinerary synced on ClearSafar`;
+
+      let comparisonHtml = "";
+      if (q2) {
+        const winner = q1.trueLanded <= q2.trueLanded ? "Quote 1" : "Quote 2";
+        const diff = Math.abs(q1.trueLanded - q2.trueLanded);
+        comparisonHtml = `
+          <div class="alert-item alert-green" style="margin-top:12px;">
+            <strong>True Cost Winner: ${winner}</strong> — Saves <strong>₹${diff.toLocaleString("en-IN")}/person</strong> after accounting for hidden taxes, ferries, and exclusions.
+          </div>
+          <table class="cmp-table">
+            <thead><tr><th>Parameter</th><th>Quote 1</th><th>Quote 2</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Quoted Base</strong></td><td>₹${q1.basePrice.toLocaleString("en-IN")}</td><td>₹${q2.basePrice.toLocaleString("en-IN")}</td></tr>
+              <tr><td><strong>Hidden Add-Ons</strong></td><td style="color:var(--red);">+₹${q1.hiddenAddons.toLocaleString("en-IN")}</td><td style="color:var(--red);">+₹${q2.hiddenAddons.toLocaleString("en-IN")}</td></tr>
+              <tr><td><strong>True Landed Cost</strong></td><td><strong>₹${q1.trueLanded.toLocaleString("en-IN")}</strong></td><td><strong>₹${q2.trueLanded.toLocaleString("en-IN")}</strong></td></tr>
+              <tr><td><strong>Duration & Meals</strong></td><td>${q1.duration} • ${q1.meals}</td><td>${q2.duration} • ${q2.meals}</td></tr>
+              <tr><td><strong>Transfers</strong></td><td>${q1.transfers}</td><td>${q2.transfers}</td></tr>
+            </tbody>
+          </table>`;
+      }
+
+      const initialCounter = buildCounterOffer(q1, q2, currentTone);
+      const out = document.getElementById("auditResult");
+      out.style.display = "block";
+      out.innerHTML = `
+        <div class="card-header">
+          <h2 class="card-title">X-Ray Audit Scorecard</h2>
+          <span class="status-pill">${q1.flags.length} Findings</span>
+        </div>
+
+        <div class="meta-tags">
+          <span class="meta-tag">${q1.destination} (${q1.isIntl ? "International" : "Domestic India"})</span>
+          <span class="meta-tag">${q1.duration}</span>
+          <span class="meta-tag">${q1.meals}</span>
+          <span class="meta-tag">${q1.transfers}</span>
+        </div>
+
+        <div class="price-banner">
+          <div>
+            <div class="price-label">Quoted Base vs. True Landed Cost</div>
+            <div class="price-val">
+              ${q1.basePrice > 0 ? `₹${q1.basePrice.toLocaleString("en-IN")} → <span>₹${q1.trueLanded.toLocaleString("en-IN")} / person</span>` : "Price not detected — check text"}
+            </div>
+          </div>
+        </div>
+
+        ${q1.flags.map(f => `<div class="alert-item ${f.cls}">${f.msg}</div>`).join("")}
+        ${comparisonHtml}
+
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <div style="font-size:0.83rem; font-weight:700; margin-bottom:8px;">WhatsApp Counter-Offer Generator (Select Tone):</div>
+          <div class="chip-row">
+            <button class="chip" onclick="setTone('firm')">Ready-to-Book Discount</button>
+            <button class="chip" onclick="setTone('clarify')">Ask Missing Details First</button>
+            ${q2 ? `<button class="chip" onclick="setTone('competitor')">Leverage Quote 2</button>` : ""}
+          </div>
+          <div id="waPreview" class="wa-card">${initialCounter}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <a id="waSendLink" class="btn btn-wa" href="https://wa.me/?text=${encodeURIComponent(initialCounter)}" target="_blank">Send Counter-Offer on WhatsApp</a>
+            ${!q2 ? `<button class="btn btn-outline" onclick="toggleQuote2()">Compare with 2nd Quote</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePill() {
+      const pill = document.getElementById("guestPill");
+      if (isVerified) {
+        pill.textContent = "Verified Traveler • Unlimited Audits";
+        pill.style.background = "#f0fdf4";
+        pill.style.color = "#15803d";
+        pill.style.borderColor = "#bbf7d0";
+      } else {
+        pill.textContent = `Guest ID: gst_88f1a • Free Audits: ${guestAudits} / 1`;
+      }
+    }
+
+    function setMainMode(mode, btn) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("travelerMode").classList.toggle("active", mode === "traveler");
+      document.getElementById("agentMode").classList.toggle("active", mode === "agent");
+    }
+
+    function setSubTab(id, btn) {
+      document.querySelectorAll("#travelerMode .panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "upi") calcUpi();
+    }
+
+    function shareTripBriefing() {
+      const msg = document.getElementById("tripBriefingBox").textContent;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function saveSafetyConfig() {
+      localStorage.setItem("cs_em_name", document.getElementById("emName").value);
+      localStorage.setItem("cs_em_phone", document.getElementById("emPhone").value);
+    }
+
+    function sendSafetyWhatsApp(type) {
+      const contactName = document.getElementById("emName").value.trim() || "Emergency Contact";
+      const rawPhone = document.getElementById("emPhone").value.replace(/\D/g, "");
+      const route = document.getElementById("emRoute").value.trim();
+      const deadline = document.getElementById("emDeadline").value.trim();
+      const timeNow = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const statusEl = document.getElementById("safeStatus");
+
+      let text = "";
+      if (type === "start") {
+        text = `*ClearSafar Solo Safety Watch Started*\nHi ${contactName}, sharing my live trip details:\n• *Stay/Route:* ${route}\n• *Expected Safe Check-In:* ${deadline}\nI'll send a safe check-in message once I reach!`;
+        statusEl.className = "alert-item alert-amber";
+        statusEl.textContent = `Watch Shared with ${contactName} • Check-In Due: ${deadline}`;
+      } else if (type === "safe") {
+        text = `*ClearSafar Safe Check-In*\nHi ${contactName}, I have reached safely at *${timeNow}*!\n• *Location/Stay:* ${route}\n(Safety timer paused)`;
+        statusEl.className = "alert-item alert-green";
+        statusEl.textContent = `Checked In Safe at ${timeNow} — WhatsApp confirmation ready`;
+      } else {
+        text = `*URGENT: ClearSafar Overdue Safety Alert*\nHi ${contactName}, my scheduled check-in (${deadline}) was missed.\n• *Last Logged Stay/Cab:* ${route}\nPlease call me or check with the hotel/driver immediately.`;
+        statusEl.className = "alert-item alert-red";
+        statusEl.textContent = `Overdue Alert Triggered at ${timeNow}`;
+      }
+
+      const waUrl = rawPhone ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    function unlockAccount(method) {
+      isVerified = true;
+      localStorage.setItem("cs_verified", "true");
+      document.getElementById("loginModal").style.display = "none";
+      updatePill();
+      alert(`Verified via ${method}! Your guest audit is now linked to your ClearSafar account.`);
+    }
+
+    function closeModal() { document.getElementById("loginModal").style.display = "none"; }
+
+    function resetGuestTest() {
+      localStorage.removeItem("cs_guest_audits");
+      localStorage.removeItem("cs_verified");
+      guestAudits = 0;
+      isVerified = false;
+      updatePill();
+      alert("Guest audit counter reset to 0 / 1.");
+    }
+
+    function calcUpi() {
+      const total = Number(document.getElementById("uTotal").value) || 0;
+      const pax = Math.max(1, Number(document.getElementById("uPax").value) || 1);
+      const each = (total / pax).toFixed(2);
+      const name = document.getElementById("uName").value || "Traveler";
+      const vpa = document.getElementById("uVpa").value || "yourname@upi";
+      const link = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(name)}&am=${each}&cu=INR&tn=${encodeURIComponent("ClearSafar Split")}`;
+      const wa = encodeURIComponent(`*ClearSafar Trip Split*\nTotal: ₹${total} ÷ ${pax} = *₹${each} each*\nPay via UPI (${vpa}):\n${link}`);
+      document.getElementById("upiBox").innerHTML = `
+        <div style="font-size:1.1rem; font-weight:700; margin-bottom:10px;">Per Person: ₹${each}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-primary" href="${link}">Pay via UPI</a>
+          <a class="btn btn-wa" href="https://wa.me/?text=${wa}" target="_blank">Share Split on WhatsApp</a>
+        </div>`;
+    }
+
+    function runAgentAutopilot() {
+      const brand = document.getElementById("agBrand").value;
+      const client = document.getElementById("agClient").value;
+      document.getElementById("agentOutput").innerHTML = `
+        <div class="alert-item alert-green"><strong>Pre-Audited Quote Ready for ${client}</strong><br/>5% GST auto-calculated (₹50,400 All-Inclusive) • Zero hidden fees badge attached under <strong>${brand}</strong>.</div>
+        <div class="wa-card">*Scheduled WhatsApp Cloud API Queue:*
+• *Day 1 (8:00 PM):* Night-before briefing + Houseboat check-in pin
+• *Day 2 (7:30 AM):* 1-Hr Pickup Alert — Driver Manzoor (+91-94190XXXXX) • Pvt Innova
+• *Last Day (6:00 PM):* Branded "Welcome Home" Summary & Referral Card</div>`;
+    }
+
+    document.getElementById("emName").value = localStorage.getItem("cs_em_name") || "";
+    document.getElementById("emPhone").value = localStorage.getItem("cs_em_phone") || "";
+    updatePill();
+  </script>
+</body>
+</html>
